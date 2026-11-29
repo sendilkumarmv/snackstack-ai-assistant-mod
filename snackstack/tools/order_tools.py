@@ -5,6 +5,9 @@ Supports lookup by order ID, tracking ID, or customer email.
 """
 from langchain.tools import tool
 from snackstack.data.orders import ORDER_DATABASE
+from snackstack.logger import setup_logger
+
+logger = setup_logger("SnackStack.Order_Tools")
 
 def find_order(key: str)-> tuple[str | None, dict | None]:
     """Search ORDER_DATABASE by order ID, tracking ID, or email.
@@ -51,6 +54,7 @@ def get_order_status(lookup_key: str) -> str:
         Formatted order details including status and estimated delivery,
         or an error message if no matching order was found.
     """
+    logger.info(lookup_key)
     order_id, order = find_order(lookup_key)
 
     if not order:

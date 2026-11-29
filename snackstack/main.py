@@ -13,6 +13,7 @@ import uuid
 
 from snackstack.graph import build_graph
 from snackstack.logger import setup_logger
+from snackstack.voice import VoiceRecorder, VoiceSpeaker
 from langchain.messages import HumanMessage
 from langgraph.types import Command
 
@@ -25,6 +26,8 @@ class SnackStackAssistant:
     def __init__(self, voice: str = "nova", speak: bool = False):
         self.graph   = build_graph()
         self.thread_id = str(uuid.uuid4())
+        self.recorder = VoiceRecorder()
+        self.speaker = VoiceSpeaker(voice=voice, speed=1.05) if speak else None
 
     @property
     def _config(self):
@@ -96,8 +99,29 @@ def run_text_loop(assistant: SnackStackAssistant):
 
     logger.info("Goodbye — stay healthy!")
 
-def run_voice_loop(assistant: SnackStackAssistant):
-    pass
+def run_voice_loop(assistant: SnackStackAssistant, duration: int = 5):
+    """REPL: speak queries, hear agent responses."""
+    logger.info("SnackStack — Voice mode")
+    logger.info("Press Enter to record (%ds). Commands: reset | quit", duration)
+
+    while True:
+        try:
+            cmd = input("\n[Enter] to record, 'quit' to exit > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+
+        if cmd.lower() in ("quit", "exit", "q"):
+            break
+        if cmd.lower() == "reset":
+            assistant.reset()
+            continue
+
+        user_text, answer = assistant.listen_and_ask(duration)
+        if user_text:
+            logger.info("You said: %s", user_text)
+        logger.info("SnackStack: %s", answer)
+
+    logger.info("Goodbye — stay hungry!")
 
 
 def main():
