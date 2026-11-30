@@ -22,13 +22,13 @@ from langgraph.types import interrupt
 from snackstack.config import llm
 from snackstack.state import StackState
 from snackstack.agents.prompts import ORDER_AGENT_PROMPT
-from snackstack.tools.order_tools import order_status_tools
+from snackstack.tools.order_tools import order_tools_list
 from snackstack.logger import setup_logger
 
 logger = setup_logger("snackstack.order_agent")
 
-order_llm = llm.bind_tools(order_status_tools)
-tool_map = {t.name: t for t in order_status_tools}
+order_llm = llm.bind_tools(order_tools_list)
+tool_map = {t.name: t for t in order_tools_list}
 
 # Patterns to detect identifiers in the user query
 ORDER_ID_RE = re.compile(r"ORD-\d+", re.IGNORECASE)
@@ -56,6 +56,7 @@ def order_agent_node(state: StackState) -> dict:
         logger.info("Processing order query...")
         query = state["user_query"]
         lookup_key = extract_identifier(query)
+        logger.info(f"Key found {lookup_key}")
 
         if lookup_key:
             logger.info("Found identifier: %s", lookup_key)

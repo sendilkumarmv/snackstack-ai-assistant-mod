@@ -16,13 +16,14 @@ def synthesizer_node(state: StackState)->dict:
     logger.info("Combining agent responses...")
 
     menu_resp = state.get("menu_response", "")
-    # order_resp = state.get("order_response", "")
+    order_resp = state.get("order_response", "")
 
     combined = ""
     if menu_resp:
         combined += f"[Menu Agent]\n{menu_resp}\n\n"
-    # if order_resp:
-        # combined += f"[Order Agent]\n{order_resp}\n"
+        
+    if order_resp:
+        combined += f"[Order Agent]\n{order_resp}\n"
 
     if not combined.strip():
         combined = "I could not find relevant information. Please try rephrasing your query."

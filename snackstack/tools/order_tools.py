@@ -67,4 +67,4 @@ def get_order_status(lookup_key: str) -> str:
     return format_order(order_id, order)
 
 
-order_status_tools = [get_order_status]
+order_tools_list = [get_order_status]
